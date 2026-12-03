@@ -7,6 +7,21 @@ if [ -z "$APP_KEY" ]; then
     exit 1
 fi
 
+# En el contenedor los datos tienen que ir a una base externa: un archivo SQLite
+# dentro de la imagen se pierde en cada despliegue.
+case "$DB_CONNECTION" in
+    mysql|mariadb|pgsql) ;;
+    *)
+        echo "ERROR: falta configurar la base de datos (DB_CONNECTION vale '${DB_CONNECTION:-vacío}')."
+        echo "Cargá DB_CONNECTION=mysql y las variables DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME y DB_PASSWORD."
+        exit 1
+        ;;
+esac
+if [ -z "$DB_HOST" ] || [ -z "$DB_DATABASE" ] || [ -z "$DB_USERNAME" ]; then
+    echo "ERROR: faltan variables de la base: DB_HOST, DB_DATABASE o DB_USERNAME están vacías."
+    exit 1
+fi
+
 # Railway (y otros hostings) indican el puerto en $PORT. Con Docker Compose queda en 80.
 PORT="${PORT:-80}"
 sed -i "s/^Listen .*/Listen ${PORT}/" /etc/apache2/ports.conf

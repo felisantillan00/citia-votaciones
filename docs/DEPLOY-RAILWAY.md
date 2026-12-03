@@ -136,6 +136,8 @@ Es normal ver al principio un par de líneas `Base de datos no disponible todav�
 | Síntoma en los logs | Causa probable |
 |---|---|
 | `ERROR: falta la variable APP_KEY` | No cargaste `APP_KEY` o quedó vacía. |
+| `falta configurar la base de datos` / `faltan variables de la base` | No se pegaron las líneas `DB_*` del paso 4 en el servicio de la app. |
+| Cambiaste variables y no pasa nada | Railway las deja pendientes: tocá **Deploy** en la barra de cambios de arriba del lienzo. |
 | `no se pudo conectar a la base de datos` | El recuadro MySQL no está activo, o las referencias `${{MySQL.…}}` no coinciden con el nombre del servicio de la base. |
 | *Application failed to respond* / 502 | El puerto del dominio (paso 5) no es el mismo que `PORT` (8080). |
 | La página carga sin estilos o con enlaces `http://` | `APP_URL` no quedó con `https://${{RAILWAY_PUBLIC_DOMAIN}}`. |
