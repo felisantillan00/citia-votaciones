@@ -3,26 +3,40 @@ set -e
 cd /var/www/html
 
 if [ -z "$APP_KEY" ]; then
-    echo "ERROR: falta APP_KEY en el .env. Generá una con:"
-    echo "  docker compose run --rm --no-deps app php artisan key:generate --show"
+    echo "ERROR: falta la variable APP_KEY. Generá una con:  php artisan key:generate --show"
     exit 1
 fi
 
-if [ "$DB_CONNECTION" = "mysql" ]; then
-    echo "Esperando a la base de datos ${DB_HOST}:${DB_PORT:-3306}..."
-    i=0
-    until mysqladmin ping -h"$DB_HOST" -P"${DB_PORT:-3306}" -u"$DB_USERNAME" -p"$DB_PASSWORD" --silent 2>/dev/null; do
-        i=$((i+1)); [ $i -gt 60 ] && echo "La base no responde." && exit 1
-        sleep 2
-    done
+# Railway (y otros hostings) indican el puerto en $PORT. Con Docker Compose queda en 80.
+PORT="${PORT:-80}"
+sed -i "s/^Listen .*/Listen ${PORT}/" /etc/apache2/ports.conf
+sed -i "s/<VirtualHost \*:[0-9]*>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf
+
+php artisan config:clear >/dev/null
+
+# Espera a que la base acepte conexiones reintentando las migraciones (hasta ~2 minutos).
+i=0
+until php artisan migrate --force; do
+    i=$((i+1))
+    if [ "$i" -ge 40 ]; then
+        echo "ERROR: no se pudo conectar a la base de datos. Revisá las variables DB_*."
+        exit 1
+    fi
+    echo "Base de datos no disponible todavía, reintentando ($i)..."
+    sleep 3
+done
+
+php artisan db:seed --force          # crea el admin inicial sólo si no existe
+
+# Con SEED_DEMO=true carga la convocatoria de prueba (sólo si todavía no hay ninguna).
+if [ "$SEED_DEMO" = "true" ]; then
+    php artisan db:seed --class=DemoSeeder --force
 fi
 
-php artisan config:clear
-php artisan migrate --force
-php artisan db:seed --force          # crea el admin inicial sólo si no existe
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 chown -R www-data:www-data storage bootstrap/cache
 
+echo "CITIA Votaciones escuchando en el puerto ${PORT}"
 exec "$@"

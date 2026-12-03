@@ -18,6 +18,15 @@ class DemoSeeder extends Seeder
     {
         $this->call(DatabaseSeeder::class);
 
+        if (Convocatoria::exists()) {
+            $this->command?->info('Ya hay una convocatoria cargada: no se agregan datos de demo.');
+
+            return;
+        }
+
+        $responsables = ['Lucía Fernández', 'Martín Gómez', 'Carolina Ruiz', 'Diego Pereyra', 'Sofía Herrera'];
+        $jurados = ['Ana Morales', 'Pablo Castro', 'Valeria Díaz', 'Jorge Sosa'];
+
         $conv = Convocatoria::create(['nombre' => 'El Polo Incuba '.now()->year.' (demo)', 'anio' => now()->year, 'estado' => 'votacion']);
         $conv->crearCriterios();
 
@@ -28,9 +37,9 @@ class DemoSeeder extends Seeder
             ['SolarCampo', 'crecimiento', 'virtual', ['Energías renovables'], 'Kits solares para bombeo de agua en campos sin red eléctrica.'],
             ['Inclusiva Lab', 'desarrollo_inicial', 'virtual', ['Industrias creativas', 'Servicios basados en el conocimiento'], 'Contenidos educativos accesibles para personas con discapacidad visual.'],
         ];
-        foreach ($proyectos as [$t, $cat, $mod, $act, $desc]) {
+        foreach ($proyectos as $n => [$t, $cat, $mod, $act, $desc]) {
             $conv->proyectos()->create([
-                'titulo' => $t, 'responsable' => fake('es_AR')->name(), 'categoria' => $cat,
+                'titulo' => $t, 'responsable' => $responsables[$n], 'categoria' => $cat,
                 'modalidad' => $mod, 'actividades' => $act, 'descripcion' => $desc,
             ]);
         }
@@ -38,7 +47,7 @@ class DemoSeeder extends Seeder
         $instituciones = ['INTA', 'INTI', 'UNLPam', 'UNILPA'];
         foreach ($instituciones as $i => $inst) {
             $jurado = User::firstOrCreate(['email' => 'jurado'.($i + 1).'@demo.test'], [
-                'name' => fake('es_AR')->name(), 'password' => 'jurado1234',
+                'name' => $jurados[$i], 'password' => 'jurado1234',
                 'rol' => User::ROL_JURADO, 'institucion' => $inst, 'activo' => true,
             ]);
             // El último jurado deja la votación a medias.

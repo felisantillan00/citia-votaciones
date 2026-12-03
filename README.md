@@ -38,6 +38,10 @@ Los criterios y pesos se pueden editar mientras la convocatoria está *en prepar
 
 Se trabaja siempre sobre la **convocatoria más reciente**. Al crear la del año siguiente se puede borrar la anterior (opción por defecto) para guardar sólo la última, y copiar sus criterios.
 
+## Entorno de prueba online (Railway)
+
+Paso a paso en [docs/DEPLOY-RAILWAY.md](docs/DEPLOY-RAILWAY.md). Con la variable `SEED_DEMO=true` se carga la convocatoria de demostración si la base está vacía.
+
 ## Instalación con Docker (recomendado para el servidor)
 
 Requisitos: Docker y Docker Compose.
