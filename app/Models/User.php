@@ -26,7 +26,7 @@ class User extends Authenticatable
         'Asesor / invitado externo',
     ];
 
-    protected $fillable = ['name', 'email', 'password', 'rol', 'institucion', 'activo'];
+    protected $fillable = ['name', 'email', 'password', 'rol', 'institucion', 'telefono', 'activo'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -49,6 +49,29 @@ class User extends Authenticatable
     public function esJurado(): bool
     {
         return $this->rol === self::ROL_JURADO;
+    }
+
+    /**
+     * Número en formato internacional para wa.me (Argentina por defecto).
+     * "02302 15-412345" o "2302 412345" -> "5492302412345".
+     */
+    public function whatsapp(): ?string
+    {
+        $n = preg_replace('/\D+/', '', (string) $this->telefono);
+        if ($n === '') {
+            return null;
+        }
+        if (str_starts_with($n, '54')) {
+            return $n;
+        }
+        $n = ltrim($n, '0');
+        // Quita el "15" de los celulares escritos como "área 15 número".
+        // Un número argentino tiene 10 dígitos; con el 15 agregado quedan 12.
+        if (strlen($n) === 12) {
+            $n = preg_replace('/^(\d{2,4})15(\d{6,8})$/', '$1$2', $n);
+        }
+
+        return '549'.$n;
     }
 
     public function votos(): HasMany

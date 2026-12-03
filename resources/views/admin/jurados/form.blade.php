@@ -16,6 +16,16 @@
             </datalist>
             @error('institucion')<p class="error">{{ $message }}</p>@enderror
         </div>
+        <x-field name="telefono" label="Celular (opcional)" type="tel" inputmode="tel" autocomplete="off" :value="$jurado->telefono"
+            placeholder="Ej.: 2302 412345" hint="Código de área + número, sin 0 ni 15. Sirve para mandarle el acceso directo por WhatsApp." />
+
+        @if (request('reenviar'))
+            <p class="rounded-xl bg-primario-50 px-4 py-3 text-sm text-primario-700">Generá una contraseña nueva y guardá: después vas a poder mandarle el acceso.</p>
+        @endif
+        <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-semibold text-slate-700">{{ $nuevo ? 'Acceso del jurado' : 'Cambiar contraseña' }}</span>
+            <button type="button" class="btn btn-borde min-h-9 py-1.5" data-generar-clave><x-icon name="key" class="size-4" />Generar contraseña</button>
+        </div>
         <div class="grid gap-4 sm:grid-cols-2">
             <x-field name="password" label="{{ $nuevo ? 'Contraseña' : 'Nueva contraseña' }}" type="password" autocomplete="new-password"
                 :hint="$nuevo ? 'Mínimo 8 caracteres.' : 'Dejala vacía para no cambiarla.'" :required="$nuevo" />

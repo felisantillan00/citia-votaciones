@@ -5,6 +5,10 @@
         </x-slot:actions>
     </x-page-header>
 
+    @if ($acceso && $acceso['jurado'])
+        @include('admin.jurados._compartir')
+    @endif
+
     <div class="grid gap-3 md:grid-cols-2">
         @forelse ($jurados as $j)
             @php $pct = $nProyectos ? round($j->proyectos_votados / $nProyectos * 100) : 0; @endphp
@@ -19,7 +23,7 @@
                             @unless ($j->activo)<span class="badge bg-slate-100 text-slate-600">Inactivo</span>@endunless
                         </div>
                         <div class="truncate text-sm text-slate-500">{{ $j->email }}</div>
-                        @if ($j->institucion)<div class="text-xs text-slate-500">{{ $j->institucion }}</div>@endif
+                        @if ($j->institucion || $j->telefono)<div class="text-xs text-slate-500">{{ collect([$j->institucion, $j->telefono])->filter()->join(' · ') }}</div>@endif
                     </div>
                 </div>
                 <div class="mt-3">
@@ -28,6 +32,7 @@
                 </div>
                 <div class="mt-3 flex gap-2">
                     <a href="{{ route('admin.jurados.edit', $j) }}" class="btn btn-borde min-h-9 flex-1 py-1.5"><x-icon name="edit" class="size-4" />Editar</a>
+                    <a href="{{ route('admin.jurados.edit', [$j, 'reenviar' => 1]) }}#f_password" class="btn btn-borde min-h-9 py-1.5" title="Generar una contraseña nueva y compartir el acceso"><x-icon name="key" class="size-4" /><span class="sr-only sm:not-sr-only">Reenviar acceso</span></a>
                     <form method="POST" action="{{ route('admin.jurados.destroy', $j) }}" onsubmit="return confirm('¿Eliminar a {{ $j->name }}? También se borran sus votos. Si sólo querés que no vote, marcalo como inactivo.')">
                         @csrf @method('DELETE')
                         <button class="btn btn-peligro min-h-9 py-1.5" aria-label="Eliminar"><x-icon name="trash" class="size-4" /></button>

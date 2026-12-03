@@ -22,7 +22,11 @@ class JuradoController extends Controller
                 ->select(\DB::raw('count(distinct proyecto_id)'))])
             ->get();
 
+        $acceso = session('acceso');
+
         return view('admin.jurados.index', [
+            'conv' => $conv,
+            'acceso' => $acceso ? ['jurado' => $jurados->firstWhere('id', $acceso['id']), 'password' => $acceso['password']] : null,
             'jurados' => $jurados,
             'nProyectos' => $proyectoIds->count(),
         ]);
@@ -36,9 +40,11 @@ class JuradoController extends Controller
     public function store(Request $request)
     {
         $data = $this->validar($request);
-        User::create($data + ['rol' => User::ROL_JURADO]);
+        $jurado = User::create($data + ['rol' => User::ROL_JURADO]);
 
-        return redirect()->route('admin.jurados.index')->with('ok', 'Jurado creado. Pasale su correo y contraseña para que ingrese.');
+        return redirect()->route('admin.jurados.index')
+            ->with('ok', 'Jurado creado. Compartile el acceso desde la tarjeta de abajo.')
+            ->with('acceso', ['id' => $jurado->id, 'password' => $data['password']]);
     }
 
     public function edit(User $jurado)
@@ -52,12 +58,19 @@ class JuradoController extends Controller
     {
         $this->asegurarJurado($jurado);
         $data = $this->validar($request, $jurado);
-        if (empty($data['password'])) {
+        $nuevaClave = $data['password'] ?? null;
+        if (empty($nuevaClave)) {
             unset($data['password']);
         }
         $jurado->update($data);
 
-        return redirect()->route('admin.jurados.index')->with('ok', 'Jurado actualizado.');
+        $r = redirect()->route('admin.jurados.index');
+
+        // Con contraseña nueva se puede volver a compartir el acceso (sólo se muestra esta vez).
+        return $nuevaClave
+            ? $r->with('ok', 'Contraseña actualizada. Compartile el acceso nuevo.')
+                ->with('acceso', ['id' => $jurado->id, 'password' => $nuevaClave])
+            : $r->with('ok', 'Jurado actualizado.');
     }
 
     public function destroy(User $jurado)
@@ -79,8 +92,9 @@ class JuradoController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($jurado?->id)],
             'institucion' => ['nullable', 'string', 'max:255'],
+            'telefono' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s]{6,30}$/'],
             'password' => [$jurado ? 'nullable' : 'required', 'confirmed', Password::min(8)],
-        ], [], ['name' => 'nombre', 'institucion' => 'institución']);
+        ], [], ['name' => 'nombre', 'institucion' => 'institución', 'telefono' => 'teléfono']);
         $data['activo'] = $request->boolean('activo');
 
         return $data;
