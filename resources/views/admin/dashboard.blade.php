@@ -12,6 +12,7 @@
             <a href="{{ route('admin.convocatorias.index') }}" class="btn btn-borde">Convocatorias</a>
         </x-slot:actions>
     </x-page-header>
+    <x-en-vivo class="-mt-3 mb-4" />
 
     {{-- Estado y acción principal --}}
     <section class="card mb-6 overflow-hidden">
@@ -48,6 +49,7 @@
         @endif
     </section>
 
+    <div data-vivo="resumen">
     {{-- Números --}}
     <div class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <a href="{{ route('admin.proyectos.index') }}" class="card p-4 hover:border-primario">
@@ -107,6 +109,7 @@
                 <p class="text-sm text-slate-500">Aún no hay proyectos cargados.</p>
             @endforelse
         </section>
+    </div>
     </div>
 @endif
 </x-layout>

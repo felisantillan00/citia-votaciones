@@ -1,5 +1,6 @@
-<x-presentacion title="Resultados" :conv="$conv" :modo="$modo" :refrescar="20">
-    <main class="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-3xl flex-col items-center justify-center px-4 py-10 text-center">
+<x-presentacion title="Resultados" :conv="$conv" :modo="$modo">
+    <noscript><meta http-equiv="refresh" content="20"></noscript>
+    <main data-vivo="espera" data-vivo-recargar class="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-3xl flex-col items-center justify-center px-4 py-10 text-center">
         <div class="relative mb-8 flex size-24 items-center justify-center">
             <span class="absolute inset-0 animate-ping rounded-full bg-acento/20 motion-reduce:animate-none"></span>
             <span class="relative flex size-24 items-center justify-center rounded-full bg-primario text-white"><x-icon name="trophy" class="size-11" /></span>
@@ -9,7 +10,7 @@
 
         @if (! $cerrada)
             <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-tinta sm:text-5xl">Los jurados todavía están votando</h1>
-            <p class="mt-4 max-w-xl text-base text-slate-500 sm:text-lg">Los resultados se van a mostrar acá cuando termine la votación. Esta pantalla se actualiza sola.</p>
+            <p class="mt-4 max-w-xl text-base text-slate-500 sm:text-lg">Los resultados se van a mostrar acá cuando termine la votación. Esta pantalla se actualiza sola cada 5 segundos.</p>
 
             <div class="mt-10 w-full max-w-md">
                 <div class="mb-2 flex justify-between text-sm font-semibold text-slate-600">
@@ -22,7 +23,7 @@
             </div>
         @else
             <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-tinta sm:text-5xl">La votación terminó</h1>
-            <p class="mt-4 max-w-xl text-base text-slate-500 sm:text-lg">Los resultados todavía no se publicaron. Esta pantalla se actualiza sola.</p>
+            <p class="mt-4 max-w-xl text-base text-slate-500 sm:text-lg">Los resultados todavía no se publicaron. Esta pantalla se actualiza sola cada 5 segundos.</p>
         @endif
 
         @if ($modo === 'admin')

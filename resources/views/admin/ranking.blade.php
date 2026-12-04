@@ -6,6 +6,7 @@
             <a href="{{ route('admin.resultados') }}" class="btn btn-acento"><x-icon name="trophy" class="size-4" />Presentar resultados</a>
         </x-slot:actions>
     </x-page-header>
+    <x-en-vivo class="-mt-3 mb-4" />
 
     <div class="mb-5 flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 text-sm font-semibold">
         @foreach (['' => 'General'] + \App\Models\Proyecto::CATEGORIAS as $k => $v)
@@ -17,9 +18,12 @@
         @endforeach
     </div>
 
+    <div data-vivo="aviso">
     @if ($conv->votacionAbierta())
         <p class="mb-4 rounded-xl bg-acento-50 px-4 py-3 text-sm text-acento-600">La votación sigue abierta: el ranking es parcial y puede cambiar.</p>
     @endif
+
+    </div>
 
     <details class="mb-5 text-sm text-slate-600">
         <summary class="cursor-pointer font-semibold text-primario">¿Cómo se calcula?</summary>
@@ -29,6 +33,7 @@
             Los empates se resuelven por los criterios de mayor peso.</p>
     </details>
 
+    <div data-vivo="ranking">
     {{-- Móvil: tarjetas --}}
     <div class="space-y-3 md:hidden">
         @forelse ($filas as $f)
@@ -98,5 +103,6 @@
             @endforelse
             </tbody>
         </table>
+    </div>
     </div>
 </x-layout>

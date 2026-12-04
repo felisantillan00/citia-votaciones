@@ -158,3 +158,66 @@ if (escenario) {
 
     animar();
 }
+
+// ---------- Actualización en vivo ----------
+// Cada zona marcada con data-vivo="nombre" se refresca pidiendo la misma página
+// y reemplazando sólo esa parte, sin recargar ni perder la posición del scroll.
+// Si la página nueva ya no tiene una zona marcada con data-vivo-recargar
+// (por ejemplo, se cerró la votación y la espera pasó al podio), recarga completa.
+const zonasVivo = document.querySelectorAll('[data-vivo]');
+
+if (zonasVivo.length) {
+    const INTERVALO = 5000;
+    const indicador = document.querySelector('[data-vivo-estado]');
+    let ultima = Date.now();
+    let enCurso = false;
+    let detenido = false;
+
+    const pintarIndicador = (error = false) => {
+        if (!indicador) return;
+        const seg = Math.round((Date.now() - ultima) / 1000);
+        indicador.querySelector('[data-vivo-texto]').textContent = error
+            ? 'Sin conexión, reintentando…'
+            : seg < 2 ? 'En vivo · recién actualizado' : `En vivo · hace ${seg} s`;
+        indicador.querySelector('[data-vivo-punto]').classList.toggle('bg-red-500', error);
+        indicador.querySelector('[data-vivo-punto]').classList.toggle('bg-emerald-500', !error);
+    };
+
+    const actualizar = async () => {
+        if (enCurso || detenido || document.hidden) return;
+        enCurso = true;
+        try {
+            const res = await fetch(location.href, { headers: { 'X-Requested-With': 'fetch' }, cache: 'no-store' });
+            if (res.redirected && new URL(res.url).pathname === '/login') {
+                detenido = true;
+                if (indicador) indicador.querySelector('[data-vivo-texto]').textContent = 'Sesión vencida: recargá la página';
+                return;
+            }
+            if (!res.ok) throw new Error(res.status);
+            const nuevo = new DOMParser().parseFromString(await res.text(), 'text/html');
+
+            const necesitaRecarga = [...document.querySelectorAll('[data-vivo-recargar]')]
+                .some((el) => !nuevo.querySelector(`[data-vivo="${el.dataset.vivo}"]`));
+            if (necesitaRecarga) {
+                location.reload();
+                return;
+            }
+
+            document.querySelectorAll('[data-vivo]').forEach((zona) => {
+                const reemplazo = nuevo.querySelector(`[data-vivo="${zona.dataset.vivo}"]`);
+                if (reemplazo && reemplazo.innerHTML !== zona.innerHTML) zona.innerHTML = reemplazo.innerHTML;
+            });
+            ultima = Date.now();
+            pintarIndicador();
+        } catch {
+            pintarIndicador(true);
+        } finally {
+            enCurso = false;
+        }
+    };
+
+    setInterval(actualizar, INTERVALO);
+    setInterval(() => !detenido && pintarIndicador(), 1000);
+    // Al volver a la pestaña, actualiza enseguida.
+    document.addEventListener('visibilitychange', () => !document.hidden && actualizar());
+}
