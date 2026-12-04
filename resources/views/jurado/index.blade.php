@@ -20,6 +20,13 @@
                 La votación está cerrada. Podés consultar tus votos.
             @endif
         </p>
+        @if ($conv->estado === 'cerrada' && $conv->resultados_publicados)
+            <a href="{{ route('jurado.resultados') }}" class="mt-4 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-primario to-primario-700 p-4 text-white">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/15"><x-icon name="trophy" class="size-6" /></span>
+                <span class="min-w-0 flex-1"><b class="block">¡Ya están los resultados!</b><span class="text-sm text-white/80">Mirá cómo quedó el ranking final</span></span>
+                <x-icon name="chevron-right" class="size-5" />
+            </a>
+        @endif
         <div class="card mt-4 p-4">
             <div class="mb-2 flex justify-between text-sm"><span class="font-semibold">Tu avance</span><span class="text-slate-500">{{ $votados }} de {{ $proyectos->count() }}</span></div>
             <div class="h-2.5 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-acento transition-all" style="width: {{ $pct }}%"></div></div>

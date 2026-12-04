@@ -68,3 +68,93 @@ document.querySelectorAll('[data-compartir]').forEach((card) => {
         nativo.addEventListener('click', () => navigator.share({ text: texto }).catch(() => {}));
     }
 });
+
+// ---------- Podio de resultados ----------
+const escenario = document.querySelector('[data-podio]');
+
+if (escenario) {
+    const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pasos = [
+        ...[3, 2, 1].map((n) => escenario.querySelector(`[data-puesto="${n}"]`)).filter(Boolean),
+        escenario.querySelector('.podio-resto'),
+    ].filter(Boolean);
+    let siguiente = 0;
+    let modoRevelacion = false;
+    let timers = [];
+
+    const confeti = () => {
+        if (sinMovimiento) return;
+        const colores = ['#3B45DB', '#FC4BFB', '#FFC93C', '#7C83FF', '#2EC4B6'];
+        for (let i = 0; i < 110; i++) {
+            const c = document.createElement('span');
+            c.className = 'confeti';
+            c.style.left = `${Math.random() * 100}%`;
+            c.style.background = colores[i % colores.length];
+            c.style.setProperty('--dur', `${2.2 + Math.random() * 2.2}s`);
+            c.style.setProperty('--dx', `${(Math.random() - 0.5) * 240}px`);
+            c.style.setProperty('--rot', `${360 + Math.random() * 720}deg`);
+            c.style.animationDelay = `${Math.random() * 0.6}s`;
+            escenario.appendChild(c);
+            setTimeout(() => c.remove(), 5200);
+        }
+    };
+
+    const mostrar = (el) => {
+        el.classList.remove('oculto');
+        if (el.dataset.puesto === '1') setTimeout(confeti, 700);
+    };
+
+    const ocultarTodo = () => {
+        timers.forEach(clearTimeout);
+        timers = [];
+        pasos.forEach((el) => el.classList.add('oculto'));
+        siguiente = 0;
+    };
+
+    const animar = () => {
+        ocultarTodo();
+        if (sinMovimiento) {
+            pasos.forEach((el) => el.classList.remove('oculto'));
+            return;
+        }
+        [400, 1300, 2400, 3600].forEach((ms, i) => {
+            if (pasos[i]) timers.push(setTimeout(() => mostrar(pasos[i]), ms));
+        });
+    };
+
+    const avanzar = () => {
+        if (siguiente < pasos.length) mostrar(pasos[siguiente++]);
+    };
+
+    // Modo revelación: cada clic / espacio / flecha derecha muestra el siguiente puesto.
+    const botonRevelar = document.querySelector('[data-podio-revelar]');
+    botonRevelar?.addEventListener('click', () => {
+        modoRevelacion = !modoRevelacion;
+        botonRevelar.classList.toggle('btn-acento', modoRevelacion);
+        botonRevelar.classList.toggle('btn-borde', !modoRevelacion);
+        botonRevelar.textContent = modoRevelacion ? 'Revelando… (espacio)' : 'Modo revelación';
+        modoRevelacion ? ocultarTodo() : animar();
+        botonRevelar.blur();
+    });
+    escenario.addEventListener('click', (e) => {
+        if (modoRevelacion && !e.target.closest?.('a, button')) avanzar();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (!modoRevelacion || e.target.closest?.('input, textarea')) return;
+        if ([' ', 'ArrowRight', 'Enter', 'PageDown'].includes(e.key)) {
+            e.preventDefault();
+            avanzar();
+        }
+    });
+
+    document.querySelector('[data-podio-repetir]')?.addEventListener('click', () => {
+        modoRevelacion ? ocultarTodo() : animar();
+    });
+
+    document.querySelector('[data-pantalla-completa]')?.addEventListener('click', () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else escenario.requestFullscreen?.().catch(() => {});
+    });
+
+    animar();
+}

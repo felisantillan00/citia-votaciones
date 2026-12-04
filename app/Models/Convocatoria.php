@@ -32,7 +32,12 @@ class Convocatoria extends Model
             'descripcion' => 'Se valoran los proyectos que incorporan perspectiva de género e inclusión.'],
     ];
 
-    protected $fillable = ['nombre', 'anio', 'descripcion', 'estado'];
+    protected $fillable = ['nombre', 'anio', 'descripcion', 'estado', 'resultados_publicados', 'token_publico'];
+
+    protected function casts(): array
+    {
+        return ['resultados_publicados' => 'boolean'];
+    }
 
     /** La convocatoria vigente: siempre la más reciente. */
     public static function actual(): ?self
@@ -64,6 +69,40 @@ class Convocatoria extends Model
                 'orden' => $i + 1,
             ]);
         }
+    }
+
+    /** Token del link público de resultados; se crea la primera vez que se publica. */
+    public function asegurarToken(): string
+    {
+        if (! $this->token_publico) {
+            $this->forceFill(['token_publico' => \Illuminate\Support\Str::random(32)])->save();
+        }
+
+        return $this->token_publico;
+    }
+
+    /**
+     * Avance de la votación: cuántas combinaciones jurado activo × proyecto
+     * están completas (todos los criterios votados).
+     *
+     * @return array{hechos: int, total: int, porcentaje: int}
+     */
+    public function avanceVotacion(): array
+    {
+        $nCriterios = max($this->criterios()->count(), 1);
+        $juradoIds = User::jurados()->activos()->pluck('id');
+        $total = $juradoIds->count() * $this->proyectos()->count();
+
+        $hechos = Voto::query()
+            ->whereIn('proyecto_id', $this->proyectos()->select('id'))
+            ->whereIn('user_id', $juradoIds)
+            ->selectRaw('proyecto_id, user_id, count(*) as n')
+            ->groupBy('proyecto_id', 'user_id')
+            ->get()
+            ->where('n', '>=', $nCriterios)
+            ->count();
+
+        return ['hechos' => $hechos, 'total' => $total, 'porcentaje' => $total ? (int) round($hechos / $total * 100) : 0];
     }
 
     public function estadoLabel(): string

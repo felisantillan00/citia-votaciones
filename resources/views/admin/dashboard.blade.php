@@ -33,9 +33,11 @@
                     <button name="estado" value="votacion" class="btn btn-acento w-full sm:w-auto" @disabled($problemas)>Abrir votación</button>
                 @elseif ($conv->votacionAbierta())
                     <button name="estado" value="cerrada" class="btn btn-primario w-full sm:w-auto" onclick="return confirm('¿Cerrar la votación? Los jurados ya no podrán modificar sus votos.')">Cerrar votación</button>
+                    <a href="{{ route('admin.resultados') }}" class="btn btn-borde w-full sm:w-auto" title="Pantalla de espera para proyectar mientras se vota">Pantalla de resultados</a>
                 @else
                     <button name="estado" value="votacion" class="btn btn-borde w-full sm:w-auto" onclick="return confirm('¿Reabrir la votación?')">Reabrir votación</button>
-                    <a href="{{ route('admin.ranking') }}" class="btn btn-primario w-full sm:w-auto"><x-icon name="trophy" class="size-4" />Ver ranking</a>
+                    <a href="{{ route('admin.ranking') }}" class="btn btn-borde w-full sm:w-auto">Ver ranking</a>
+                    <a href="{{ route('admin.resultados') }}" class="btn btn-acento w-full sm:w-auto"><x-icon name="trophy" class="size-4" />Presentar resultados</a>
                 @endif
             </form>
         </div>

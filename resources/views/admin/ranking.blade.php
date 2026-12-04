@@ -3,6 +3,7 @@
     <x-page-header title="Ranking" :subtitle="$conv->nombre.' · promedio de '.$nJurados.' jurado(s) activos'">
         <x-slot:actions>
             <a href="{{ route('admin.ranking.exportar') }}" class="btn btn-borde"><x-icon name="download" class="size-4" />Exportar CSV</a>
+            <a href="{{ route('admin.resultados') }}" class="btn btn-acento"><x-icon name="trophy" class="size-4" />Presentar resultados</a>
         </x-slot:actions>
     </x-page-header>
 

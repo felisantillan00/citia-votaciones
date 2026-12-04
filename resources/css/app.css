@@ -57,3 +57,38 @@
     .tabla th { @apply border-b border-slate-200 px-3 py-2.5 text-xs font-semibold tracking-wide text-slate-500 uppercase; }
     .tabla td { @apply border-b border-slate-100 px-3 py-3 align-middle; }
 }
+
+/* ---------- Pantalla de resultados (podio) ---------- */
+@layer components {
+    .podio-bloque { transform-origin: bottom; transition: transform 900ms cubic-bezier(.2, .9, .25, 1.15); }
+    .podio-info { transition: opacity 600ms ease 350ms, transform 600ms ease 350ms; }
+    .podio-col.oculto .podio-bloque { transform: scaleY(0); }
+    .podio-col.oculto .podio-info { opacity: 0; transform: translateY(16px); }
+    .podio-col.oculto .podio-numero { opacity: 0; }
+    .podio-numero { transition: opacity 400ms ease 500ms; }
+
+    .podio-resto { transition: opacity 700ms ease, transform 700ms ease; }
+    .podio-resto.oculto { opacity: 0; transform: translateY(24px); }
+
+    .podio-brillo { animation: brillo 2.4s ease-in-out infinite; }
+
+    .confeti {
+        position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px;
+        animation: caer var(--dur, 3s) cubic-bezier(.25, .6, .5, 1) forwards;
+    }
+
+    #escenario:fullscreen { overflow-y: auto; background: #fff; padding: 2rem 3rem; }
+}
+
+@keyframes caer {
+    to { transform: translate3d(var(--dx, 0), 105vh, 0) rotate(var(--rot, 540deg)); opacity: .9; }
+}
+@keyframes brillo {
+    0%, 100% { box-shadow: 0 0 0 0 rgb(252 75 251 / 0); }
+    50% { box-shadow: 0 0 40px 6px rgb(252 75 251 / .45); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .podio-bloque, .podio-info, .podio-numero, .podio-resto { transition: none; }
+    .podio-brillo { animation: none; }
+}
